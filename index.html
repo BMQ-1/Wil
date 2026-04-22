@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="وصيّة — أداة مشفّرة لكتابة وصيتك الرقمية وتسليمها لمن تحب، محلياً في متصفحك تماماً.">
+<!-- سياسة أمان محتوى صارمة تمنع أي اتصال خارجي باستثناء الخطوط، لضمان الخصوصية التامة -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none';">
 <title>وصيّة | رسالتك الأخيرة في أمان</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
@@ -376,6 +378,27 @@ header::after {
 }
 .btn-open:hover { box-shadow: 0 8px 25px rgba(139,69,19,0.4); }
 
+.btn-secondary {
+  background: linear-gradient(135deg, var(--crimson), #5c0e0e);
+  color: #fff;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.btn-secondary:hover { box-shadow: 0 4px 15px rgba(139,26,26,0.3); transform: translateY(-1px); }
+
+.btn-lock {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--parchment-deep);
+}
+.btn-lock:hover { background: rgba(139,26,26,0.08); color: var(--crimson); border-color: var(--crimson); }
+
 /* ──── LOADER ──── */
 .loader { display: none; border: 3px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; width: 22px; height: 22px; animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -515,10 +538,24 @@ footer strong { color: var(--gold); }
   margin-top: 0.3rem;
 }
 
+/* ──── PRINT STYLES ──── */
+@media print {
+  body { background: white !important; padding: 0; }
+  header, nav, .main-nav, footer, .toast { display: none !important; }
+  .card { background: white !important; border: none !important; box-shadow: none !important; padding: 1rem !important; }
+  .wrap > *:not(main) { display: none !important; }
+  #view-write, #view-about { display: none !important; }
+  #view-open { display: block !important; }
+  .section-title, .section-sub, .file-zone, .field-group, #btn-open, .note-block { display: none !important; }
+  #will-display { display: block !important; box-shadow: none; border: none; margin-top: 0 !important; }
+  #will-display .action-buttons { display: none !important; }
+}
+
 @media(max-width:600px){
   .logo{font-size:3.5rem;}
   .input-row{flex-direction:column;}
   .card{padding:1.4rem;}
+  .action-buttons { flex-direction: column; }
 }
 </style>
 </head>
@@ -598,14 +635,15 @@ footer strong { color: var(--gold); }
       <div class="field-group">
         <label class="field-label"><span class="icon">🔑</span> مفتاح التشفير (كلمة المرور)</label>
         <div class="pass-wrapper">
-          <input type="password" id="pass-enc" class="text-input" placeholder="اختر كلمة مرور قوية — احفظها جيداً">
+          <!-- autocomplete="new-password" لمنع المتصفح من حفظ الكلمة -->
+          <input type="password" id="pass-enc" class="text-input" placeholder="اختر كلمة مرور قوية — احفظها جيداً" autocomplete="new-password" spellcheck="false">
           <button class="eye-btn" onclick="togglePass('pass-enc', this)">👁</button>
         </div>
       </div>
       <div class="field-group">
         <label class="field-label"><span class="icon">🔑</span> تأكيد كلمة المرور</label>
         <div class="pass-wrapper">
-          <input type="password" id="pass-enc2" class="text-input" placeholder="أعد كتابة كلمة المرور">
+          <input type="password" id="pass-enc2" class="text-input" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password" spellcheck="false">
           <button class="eye-btn" onclick="togglePass('pass-enc2', this)">👁</button>
         </div>
       </div>
@@ -638,7 +676,7 @@ footer strong { color: var(--gold); }
       <div class="field-group">
         <label class="field-label"><span class="icon">🔑</span> كلمة المرور</label>
         <div class="pass-wrapper">
-          <input type="password" id="pass-dec" class="text-input" placeholder="ادخل مفتاح فك التشفير">
+          <input type="password" id="pass-dec" class="text-input" placeholder="ادخل مفتاح فك التشفير" autocomplete="new-password" spellcheck="false">
           <button class="eye-btn" onclick="togglePass('pass-dec', this)">👁</button>
         </div>
       </div>
@@ -660,10 +698,13 @@ footer strong { color: var(--gold); }
             <strong>المستلمون:</strong> <span id="disp-recipients"></span>
           </div>
           <hr style="border:none; border-top: 1px dashed var(--parchment-deep); margin:1rem 0;">
+          <!-- نستخدم textContent في الجافاسكربت لمنع ثغرات XSS -->
           <div id="disp-body" style="white-space:pre-wrap; line-height:2; font-size:1.15rem; color:var(--text-dark); direction:rtl;"></div>
         </div>
-        <div style="text-align:center; margin-top:1.5rem;">
-          <button onclick="printWill()" style="background: linear-gradient(135deg, var(--crimson), #5c0e0e); color:#fff; border:none; padding:0.8rem 2rem; border-radius:8px; font-family:'Cairo',sans-serif; font-weight:700; font-size:0.95rem; cursor:pointer;">🖨️ طباعة أو حفظ كـ PDF</button>
+        
+        <div class="action-buttons" style="display:flex; gap:1rem; justify-content:center; margin-top:1.5rem;">
+          <button onclick="printWill()" class="btn-secondary">🖨️ طباعة أو حفظ كـ PDF</button>
+          <button onclick="lockWill()" class="btn-secondary btn-lock">🔒 إغلاق ومسح البيانات</button>
         </div>
       </div>
     </section>
@@ -678,7 +719,7 @@ footer strong { color: var(--gold); }
           <div class="feature-icon">🔐</div>
           <div class="feature-text">
             <h4>تشفير AES-256-GCM المعتمد عسكرياً</h4>
-            <p>كل كلمة تكتبها تُشفَّر بخوارزمية AES-GCM 256-bit مع مفاتيح PBKDF2 بـ 100,000 جولة. لا يوجد حاسوب اليوم يستطيع كسره في عمرك.</p>
+            <p>كل كلمة تكتبها تُشفَّر بخوارزمية AES-GCM 256-bit مع مفاتيح PBKDF2 بـ 600,000 جولة. لا يوجد حاسوب اليوم يستطيع كسره في عمرك.</p>
           </div>
         </div>
         <div class="feature-row">
@@ -728,13 +769,21 @@ footer strong { color: var(--gold); }
 <div class="toast" id="toast"></div>
 
 <script>
-// ── NAV ──
+// ── NAV & SECURITY CLEANUP ──
 document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    
+    // الأمان: مسح كلمات المرور من الذاكرة (DOM) عند التبديل بين التبويبات لمنع تسريبها
+    document.getElementById('pass-enc').value = '';
+    document.getElementById('pass-enc2').value = '';
+    document.getElementById('pass-dec').value = '';
+    // إعادة أيقونات العين لوضع الإخفاء
+    document.querySelectorAll('.pass-wrapper input').forEach(el => el.type = 'password');
+    document.querySelectorAll('.eye-btn').forEach(btn => btn.style.color = 'var(--text-muted)');
   });
 });
 
@@ -809,19 +858,26 @@ dropOpen.addEventListener('drop', e => {
     setOpenFile(e.dataTransfer.files[0]);
   }
 });
-fileOpenInput.addEventListener('change', () => {
-  if(fileOpenInput.files[0]) setOpenFile(fileOpenInput.files[0]);
+fileOpenInput.addEventListener('change', (e) => {
+  if(e.target.files[0]) {
+    setOpenFile(e.target.files[0]);
+    // إعادة تعيين قيمة الإدخال حتى يتمكن المستخدم من اختيار نفس الملف مرة أخرى إذا أخطأ بكلمة المرور
+    e.target.value = ''; 
+  }
 });
 function setOpenFile(f) {
   const d = document.getElementById('open-details');
   d.style.display = 'block';
   d.textContent = '📜 ' + f.name + ' — ' + formatBytes(f.size);
   document.getElementById('btn-open').disabled = false;
+  // حفظ مرجع الملف بشكل آمن
+  window._selectedFile = f;
 }
 
-// ── CRYPTO ──
+// ── CRYPTO CONFIGURATION ──
 const ALGO = 'AES-GCM';
-const ITER = 100000;
+// تمت الزيادة إلى 600,000 دورة بناءً على توصيات OWASP الحديثة لزيادة الحماية ضد هجمات القوة الغاشمة
+const ITER = 600000; 
 
 async function deriveKey(pw, salt) {
   const enc = new TextEncoder();
@@ -832,7 +888,7 @@ async function deriveKey(pw, salt) {
   );
 }
 
-// ── SEAL WILL ──
+// ── SEAL WILL (ENCRYPT) ──
 async function sealWill() {
   const author = document.getElementById('will-author').value.trim();
   const date = document.getElementById('will-date').value.trim();
@@ -875,33 +931,33 @@ async function sealWill() {
     const safeName = author.replace(/\s+/g,'_').slice(0,30);
     a.download = `وصية_${safeName}.wasiyya`;
     a.click();
-    URL.revokeObjectURL(url);
+    
+    // تنظيف الذاكرة المؤقتة للملف
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     document.getElementById('st4').classList.add('done');
     toast('✅ تم ختم الوصية وتنزيلها بنجاح');
 
-    // Reset
-    setTimeout(() => {
-      document.getElementById('will-body').value = '';
-      document.getElementById('will-author').value = '';
-      document.getElementById('will-city').value = '';
-      document.getElementById('pass-enc').value = '';
-      document.getElementById('pass-enc2').value = '';
-      document.getElementById('char-count').textContent = '٠ حرف';
-      ['st1','st2','st3','st4'].forEach(s => document.getElementById(s).classList.remove('done'));
-      document.getElementById('st2').classList.add('done');
-    }, 2000);
+    // تفريغ الحقول فوراً لحماية البيانات
+    document.getElementById('will-body').value = '';
+    document.getElementById('will-author').value = '';
+    document.getElementById('will-city').value = '';
+    document.getElementById('pass-enc').value = '';
+    document.getElementById('pass-enc2').value = '';
+    document.getElementById('char-count').textContent = '٠ حرف';
+    ['st1','st2','st3','st4'].forEach(s => document.getElementById(s).classList.remove('done'));
+    document.getElementById('st2').classList.add('done');
 
   } catch(e) {
-    toast('خطأ: ' + e.message, true);
+    toast('حدث خطأ أثناء التشفير: ' + e.message, true);
   } finally {
     setLoading('btn-seal', 'loader-seal', false);
   }
 }
 
-// ── OPEN WILL ──
+// ── OPEN WILL (DECRYPT) ──
 async function openWill() {
-  const file = fileOpenInput.files[0];
+  const file = window._selectedFile;
   const pw = document.getElementById('pass-dec').value;
   if(!file) return toast('اختر ملف الوصية أولاً', true);
   if(!pw) return toast('ادخل كلمة المرور', true);
@@ -911,7 +967,7 @@ async function openWill() {
 
   try {
     const buf = await file.arrayBuffer();
-    if(buf.byteLength < 30) throw new Error('الملف غير صالح');
+    if(buf.byteLength < 30) throw new Error('الملف غير صالح أو تالف');
     const b = new Uint8Array(buf);
     const salt = b.slice(0,16), iv = b.slice(16,28), cipher = b.slice(28);
     const key = await deriveKey(pw, salt);
@@ -925,10 +981,14 @@ async function openWill() {
 
     const payload = JSON.parse(new TextDecoder().decode(decrypted));
 
+    // استخدام textContent يمنع ثغرات XSS تماماً
     document.getElementById('disp-author').textContent = payload.author || '—';
     document.getElementById('disp-date').textContent = [payload.date, payload.city].filter(Boolean).join(' — ') || '—';
     document.getElementById('disp-recipients').textContent = (payload.recipients || []).join('، ') || '—';
     document.getElementById('disp-body').textContent = payload.body || '';
+
+    // مسح كلمة المرور من الحقل بعد الفتح الناجح كإجراء أمني
+    document.getElementById('pass-dec').value = '';
 
     document.getElementById('will-display').style.display = 'block';
     document.getElementById('will-display').scrollIntoView({behavior:'smooth', block:'start'});
@@ -939,6 +999,24 @@ async function openWill() {
   } finally {
     setLoading('btn-open', 'loader-open', false);
   }
+}
+
+// ── LOCK WILL (MEMORY CLEAR) ──
+function lockWill() {
+  // تفريغ محتوى الـ DOM تماماً لمنع بقاء البيانات الحساسة في الذاكرة
+  document.getElementById('disp-author').textContent = '';
+  document.getElementById('disp-date').textContent = '';
+  document.getElementById('disp-recipients').textContent = '';
+  document.getElementById('disp-body').textContent = '';
+  document.getElementById('will-display').style.display = 'none';
+  
+  // إعادة تعيين واجهة الرفع
+  document.getElementById('open-details').style.display = 'none';
+  document.getElementById('btn-open').disabled = true;
+  window._selectedFile = null;
+  
+  toast('🔒 تم مسح البيانات من الذاكرة وإغلاق الوصية');
+  window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
 // ── PRINT ──
@@ -961,27 +1039,6 @@ function formatBytes(b) {
   const i = Math.floor(Math.log(b)/Math.log(k));
   return (b/Math.pow(k,i)).toFixed(1) + ' ' + s[i];
 }
-
-@media print {
-  body { background: white; }
-  .wrap > *:not(main) { display: none; }
-  #view-open { display: block !important; }
-  #btn-open, .file-zone, .field-group { display: none; }
-  #will-display { display: block !important; box-shadow: none; border: none; }
-}
 </script>
-
-<style>
-@media print {
-  body { background: white !important; padding: 0; }
-  header, nav, .main-nav, footer, .toast { display: none !important; }
-  .card { background: white !important; border: none !important; box-shadow: none !important; padding: 1rem !important; }
-  #view-open { display: block !important; }
-  .section-title, .section-sub, .file-zone, .field-group, #btn-open, .note-block { display: none !important; }
-  #will-display { display: block !important; }
-  #will-display button { display: none !important; }
-}
-</style>
-
 </body>
 </html>
