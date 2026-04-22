@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="وصيّة — أداة مشفّرة لكتابة وصيتك الرقمية وتسليمها لمن تحب، محلياً في متصفحك تماماً.">
+<title>وصيّة | رسالتك الأخيرة في أمان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1209;
+  --parchment: #f5ede0;
+  --parchment-dark: #ede0cc;
+  --parchment-deep: #d9c9b0;
+  --gold: #b8860b;
+  --gold-light: #d4a843;
+  --gold-glow: rgba(184,134,11,0.25);
+  --crimson: #8b1a1a;
+  --crimson-light: #c0392b;
+  --text-dark: #2c1810;
+  --text-mid: #5c4033;
+  --text-muted: #8b7355;
+  --seal: #7a1a1a;
+  --surface: rgba(245, 237, 224, 0.6);
+  --border: rgba(184,134,11,0.3);
+  --shadow: rgba(44, 24, 16, 0.15);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--ink);
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem 4rem;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(184,134,11,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(139,26,26,0.07) 0%, transparent 60%),
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 60px,
+      rgba(255,255,255,0.01) 60px,
+      rgba(255,255,255,0.01) 61px
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 700px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ──── HEADER ──── */
+header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+  padding: 2.5rem 2rem 2rem;
+  background: linear-gradient(160deg, #f5ede0 0%, #ede0cc 100%);
+  border-radius: 4px 4px 0 0;
+  border: 1px solid var(--border);
+  border-bottom: 3px double var(--gold);
+  box-shadow: 0 -4px 30px rgba(184,134,11,0.2), inset 0 0 60px rgba(184,134,11,0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+header::before {
+  content: '﷽';
+  display: block;
+  font-family: 'Amiri', serif;
+  font-size: 1.4rem;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  opacity: 0.8;
+  letter-spacing: 2px;
+}
+
+header::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light), var(--gold), transparent);
+}
+
+.logo {
+  font-family: 'Amiri', serif;
+  font-size: 4.5rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  letter-spacing: -1px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.logo-dot {
+  color: var(--gold);
+  display: inline-block;
+  animation: flicker 4s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:0.7;transform:scale(0.95);}
+}
+
+.tagline {
+  font-family: 'Amiri', serif;
+  font-size: 1.1rem;
+  color: var(--text-mid);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+/* ──── NAV ──── */
+.main-nav {
+  display: flex;
+  background: var(--parchment-dark);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 0.6rem;
+  gap: 0.5rem;
+  margin-bottom: 0;
+}
+
+.nav-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 0.8rem 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.nav-btn:hover { background: rgba(184,134,11,0.1); color: var(--gold); }
+.nav-btn.active {
+  background: linear-gradient(135deg, var(--gold), #9a7009);
+  color: #fff;
+  box-shadow: 0 4px 12px var(--gold-glow);
+}
+
+/* ──── CARD ──── */
+.card {
+  background: linear-gradient(160deg, #faf4ea 0%, #f0e4d0 100%);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 2rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 40px rgba(255,255,255,0.3);
+  position: relative;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.4;
+}
+
+/* ──── SECTIONS ──── */
+.view-section { display: none; }
+.view-section.active { display: block; animation: pageIn 0.35s ease both; }
+@keyframes pageIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ──── FORM ELEMENTS ──── */
+.field-group { margin-bottom: 1.6rem; }
+.field-label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.field-label .icon { font-size: 1.1rem; }
+
+.text-input, .textarea-input, .select-input {
+  width: 100%;
+  background: rgba(255,255,255,0.6);
+  border: 1.5px solid var(--parchment-deep);
+  color: var(--text-dark);
+  padding: 0.9rem 1rem;
+  border-radius: 6px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.25s ease;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.text-input:focus, .textarea-input:focus, .select-input:focus {
+  border-color: var(--gold);
+  background: rgba(255,255,255,0.85);
+  box-shadow: 0 0 0 3px var(--gold-glow), inset 0 2px 4px rgba(0,0,0,0.03);
+}
+
+.textarea-input {
+  min-height: 220px;
+  resize: vertical;
+  line-height: 1.9;
+  font-family: 'Amiri', serif;
+  font-size: 1.1rem;
+  direction: rtl;
+}
+
+.input-row { display: flex; gap: 1rem; }
+.input-row .field-group { flex: 1; }
+
+.pass-wrapper { position: relative; display: flex; align-items: center; }
+.pass-wrapper .text-input { padding-left: 3rem; }
+.eye-btn {
+  position: absolute;
+  left: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  padding: 0.4rem;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+.eye-btn:hover { color: var(--gold); }
+
+/* ──── RECIPIENTS ──── */
+.recipient-list { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 0.8rem; }
+
+.recipient-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  background: rgba(255,255,255,0.4);
+  border: 1px solid var(--parchment-deep);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+}
+
+.recipient-row input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  direction: rtl;
+}
+
+.recipient-row input::placeholder { color: var(--text-muted); }
+
+.del-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.del-btn:hover { color: var(--crimson); background: rgba(139,26,26,0.08); }
+
+.add-recipient-btn {
+  background: none;
+  border: 1.5px dashed var(--gold);
+  color: var(--gold);
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+}
+.add-recipient-btn:hover { background: var(--gold-glow); }
+
+/* ──── DIVIDER ──── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--parchment-deep);
+  margin: 1.8rem 0;
+  position: relative;
+}
+.divider::before {
+  content: '❧';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--parchment);
+  padding: 0 10px;
+  color: var(--gold);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+/* ──── NOTE BLOCK ──── */
+.note-block {
+  background: rgba(184,134,11,0.07);
+  border-right: 3px solid var(--gold);
+  border-radius: 4px;
+  padding: 0.9rem 1.1rem;
+  font-size: 0.88rem;
+  color: var(--text-mid);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+.note-block strong { color: var(--text-dark); }
+
+.note-block.danger {
+  background: rgba(139,26,26,0.06);
+  border-right-color: var(--crimson);
+}
+
+/* ──── BUTTONS ──── */
+.btn-primary {
+  width: 100%;
+  padding: 1.1rem;
+  background: linear-gradient(135deg, var(--gold), #9a7009);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  box-shadow: 0 4px 15px var(--gold-glow);
+  margin-top: 0.5rem;
+  letter-spacing: 0.3px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(184,134,11,0.4); }
+.btn-primary:disabled { background: var(--parchment-deep); color: var(--text-muted); cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-open {
+  background: linear-gradient(135deg, #8b4513, #5c2d0a);
+  box-shadow: 0 4px 15px rgba(139,69,19,0.3);
+}
+.btn-open:hover { box-shadow: 0 8px 25px rgba(139,69,19,0.4); }
+
+/* ──── LOADER ──── */
+.loader { display: none; border: 3px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; width: 22px; height: 22px; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ──── FILE ZONE ──── */
+.file-zone {
+  border: 2px dashed var(--parchment-deep);
+  border-radius: 8px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: rgba(255,255,255,0.3);
+  margin-bottom: 1.5rem;
+}
+.file-zone:hover, .file-zone.drag { border-color: var(--gold); background: rgba(184,134,11,0.06); }
+.file-zone input { display: none; }
+.file-zone .fz-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+.file-zone .fz-title { font-weight: 700; font-size: 1rem; color: var(--text-dark); margin-bottom: 0.3rem; }
+.file-zone .fz-sub { font-size: 0.85rem; color: var(--text-muted); }
+.file-zone .fz-result { display: none; margin-top: 0.8rem; background: rgba(184,134,11,0.1); border: 1px solid var(--border); border-radius: 5px; padding: 0.6rem 1rem; font-size: 0.9rem; color: var(--text-dark); font-weight: 600; }
+
+/* ──── SECTION TITLES ──── */
+.section-title {
+  font-family: 'Amiri', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.3rem;
+}
+.section-sub {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+
+/* ──── PROGRESS STEPS ──── */
+.steps {
+  display: flex;
+  gap: 0;
+  margin-bottom: 2rem;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--parchment-deep);
+}
+.step {
+  flex: 1;
+  text-align: center;
+  padding: 0.6rem 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(255,255,255,0.3);
+  border-left: 1px solid var(--parchment-deep);
+  position: relative;
+  transition: all 0.3s;
+}
+.step:last-child { border-left: none; }
+.step.done { background: rgba(184,134,11,0.1); color: var(--gold); }
+.step .step-num { display: block; font-size: 1.2rem; margin-bottom: 2px; }
+
+/* ──── ABOUT ──── */
+.about-scroll {
+  max-height: 500px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.feature-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1.2rem;
+  padding: 1rem;
+  background: rgba(255,255,255,0.4);
+  border-radius: 8px;
+  border: 1px solid var(--parchment-deep);
+}
+.feature-icon { font-size: 1.8rem; flex-shrink: 0; }
+.feature-text h4 { font-size: 0.95rem; font-weight: 800; color: var(--text-dark); margin-bottom: 0.2rem; }
+.feature-text p { font-size: 0.85rem; color: var(--text-mid); line-height: 1.6; }
+
+/* ──── FOOTER ──── */
+footer {
+  margin-top: 0;
+  text-align: center;
+  background: linear-gradient(to bottom, var(--parchment-deep), #c9b898);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 1.2rem;
+  border-radius: 0 0 4px 4px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+footer strong { color: var(--gold); }
+
+/* ──── TOAST ──── */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--ink);
+  color: var(--parchment);
+  border: 1px solid var(--gold);
+  padding: 0.9rem 2rem;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  opacity: 0;
+  z-index: 1000;
+  white-space: nowrap;
+  max-width: 90vw;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.toast.err { background: var(--crimson); border-color: #ff6666; }
+
+/* ──── SEAL ──── */
+.seal-deco {
+  text-align: center;
+  font-size: 2.5rem;
+  color: var(--crimson);
+  opacity: 0.15;
+  margin: 1.5rem 0 0;
+  font-family: 'Amiri', serif;
+  letter-spacing: 4px;
+  pointer-events: none;
+}
+
+.char-count {
+  text-align: left;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+@media(max-width:600px){
+  .logo{font-size:3.5rem;}
+  .input-row{flex-direction:column;}
+  .card{padding:1.4rem;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">وصيّة <span class="logo-dot">✦</span></div>
+    <p class="tagline">رسالتك الأخيرة لمن تحب — مشفّرة، آمنة، محلية</p>
+  </header>
+
+  <nav class="main-nav">
+    <button class="nav-btn active" data-view="write">📜 كتابة وصية</button>
+    <button class="nav-btn" data-view="open">🔐 فتح وصية</button>
+    <button class="nav-btn" data-view="about">🕊️ عن الأداة</button>
+  </nav>
+
+  <main class="card">
+
+    <!-- ─── قسم الكتابة ─── -->
+    <section id="view-write" class="view-section active">
+      <div class="section-title">اكتب وصيتك</div>
+      <p class="section-sub">رسالة موثّقة مشفّرة لن يستطيع أحد قراءتها إلا من تحدده، بالمفتاح الذي تختاره وحدك.</p>
+
+      <div class="steps">
+        <div class="step done" id="st1"><span class="step-num">✍️</span>الرسالة</div>
+        <div class="step" id="st2"><span class="step-num">👥</span>المستلمون</div>
+        <div class="step" id="st3"><span class="step-num">🔑</span>التشفير</div>
+        <div class="step" id="st4"><span class="step-num">📥</span>الحفظ</div>
+      </div>
+
+      <div class="note-block">
+        <strong>كيف تستخدم هذا؟</strong><br>
+        اكتب وصيتك أو رسالتك، ثم اختر كلمة مرور وسلّم الملف للشخص المستحق — لا أحد غيرك يعرف الكلمة. لا إنترنت. لا سيرفر. لا سحابة.
+      </div>
+
+      <div class="field-group">
+        <label class="field-label"><span class="icon">📅</span> التاريخ والمدينة</label>
+        <div class="input-row">
+          <div class="field-group" style="margin-bottom:0">
+            <input type="text" id="will-date" class="text-input" placeholder="مثال: ٢٠ ربيع الأول ١٤٤٧" value="">
+          </div>
+          <div class="field-group" style="margin-bottom:0">
+            <input type="text" id="will-city" class="text-input" placeholder="المدينة">
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label"><span class="icon">🖊️</span> اسمك الكامل (الموصي)</label>
+        <input type="text" id="will-author" class="text-input" placeholder="اسمك الكامل كما في الوثائق الرسمية">
+      </div>
+
+      <hr class="divider">
+
+      <div class="field-group">
+        <label class="field-label"><span class="icon">📝</span> نص الوصية</label>
+        <textarea id="will-body" class="textarea-input" placeholder="بسم الله الرحمن الرحيم&#10;&#10;هذه وصيتي إلى...&#10;&#10;اكتب ما تشاء هنا بحرية تامة. يمكنك ذكر توزيع الأموال، الرسائل الشخصية، التعليمات، كلمات المرور، أو أي شيء تودّ توصيله لمن تحب بعد غيابك."></textarea>
+        <div class="char-count" id="char-count">٠ حرف</div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="field-group">
+        <label class="field-label"><span class="icon">👥</span> المستلمون (من يُسمح له بالفتح)</label>
+        <div class="recipient-list" id="recipient-list">
+          <div class="recipient-row">
+            <input type="text" placeholder="اسم الشخص أو صلة القرابة (مثل: ابني أحمد)" value="">
+            <button class="del-btn" onclick="delRecipient(this)">✕</button>
+          </div>
+        </div>
+        <button class="add-recipient-btn" onclick="addRecipient()">+ إضافة شخص آخر</button>
+      </div>
+
+      <hr class="divider">
+
+      <div class="field-group">
+        <label class="field-label"><span class="icon">🔑</span> مفتاح التشفير (كلمة المرور)</label>
+        <div class="pass-wrapper">
+          <input type="password" id="pass-enc" class="text-input" placeholder="اختر كلمة مرور قوية — احفظها جيداً">
+          <button class="eye-btn" onclick="togglePass('pass-enc', this)">👁</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label"><span class="icon">🔑</span> تأكيد كلمة المرور</label>
+        <div class="pass-wrapper">
+          <input type="password" id="pass-enc2" class="text-input" placeholder="أعد كتابة كلمة المرور">
+          <button class="eye-btn" onclick="togglePass('pass-enc2', this)">👁</button>
+        </div>
+      </div>
+
+      <div class="note-block danger" style="margin-top: 1rem;">
+        <strong>تحذير:</strong> إذا فقدت كلمة المرور، لا يوجد طريقة على الإطلاق لاسترجاع الوصية — لا نحتفظ بأي شيء. سلّم الكلمة لشخص موثوق أو ضعها في مكان آمن.
+      </div>
+
+      <button class="btn-primary" id="btn-seal" onclick="sealWill()">
+        <span class="btn-text">🔒 ختم الوصية وتنزيلها</span>
+        <div class="loader" id="loader-seal"></div>
+      </button>
+
+      <div class="seal-deco">✦ ✦ ✦</div>
+    </section>
+
+    <!-- ─── قسم الفتح ─── -->
+    <section id="view-open" class="view-section">
+      <div class="section-title">فتح وصية مشفّرة</div>
+      <p class="section-sub">حمّل الملف المُختوم (.wasiyya) وادخل كلمة المرور لقراءة الوصية.</p>
+
+      <div class="file-zone" id="drop-open" onclick="document.getElementById('file-open').click()">
+        <div class="fz-icon">📜</div>
+        <div class="fz-title">اسحب ملف الوصية هنا أو انقر للاختيار</div>
+        <div class="fz-sub">صيغة .wasiyya فقط</div>
+        <input type="file" id="file-open" accept=".wasiyya">
+        <div class="fz-result" id="open-details"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label"><span class="icon">🔑</span> كلمة المرور</label>
+        <div class="pass-wrapper">
+          <input type="password" id="pass-dec" class="text-input" placeholder="ادخل مفتاح فك التشفير">
+          <button class="eye-btn" onclick="togglePass('pass-dec', this)">👁</button>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-open" id="btn-open" onclick="openWill()" disabled>
+        <span class="btn-text">🔓 فتح وقراءة الوصية</span>
+        <div class="loader" id="loader-open"></div>
+      </button>
+
+      <!-- عرض الوصية بعد الفك -->
+      <div id="will-display" style="display:none; margin-top: 2rem;">
+        <hr class="divider">
+        <div style="background: rgba(255,255,255,0.7); border: 1.5px solid var(--border); border-radius: 8px; padding: 2rem; font-family: 'Amiri', serif;">
+          <div style="display:flex; justify-content: space-between; margin-bottom:1.2rem; flex-wrap:wrap; gap:0.5rem;">
+            <div><span style="color:var(--text-muted); font-size:0.85rem;">الموصي:</span><br><strong id="disp-author" style="font-size:1.2rem; color:var(--text-dark)"></strong></div>
+            <div style="text-align:left"><span style="color:var(--text-muted); font-size:0.85rem;">التاريخ والمكان:</span><br><strong id="disp-date" style="font-size:1rem; color:var(--text-dark)"></strong></div>
+          </div>
+          <div style="margin-bottom:1rem; padding: 0.6rem 1rem; background:rgba(184,134,11,0.07); border-radius:5px; font-size:0.88rem; color:var(--text-mid);">
+            <strong>المستلمون:</strong> <span id="disp-recipients"></span>
+          </div>
+          <hr style="border:none; border-top: 1px dashed var(--parchment-deep); margin:1rem 0;">
+          <div id="disp-body" style="white-space:pre-wrap; line-height:2; font-size:1.15rem; color:var(--text-dark); direction:rtl;"></div>
+        </div>
+        <div style="text-align:center; margin-top:1.5rem;">
+          <button onclick="printWill()" style="background: linear-gradient(135deg, var(--crimson), #5c0e0e); color:#fff; border:none; padding:0.8rem 2rem; border-radius:8px; font-family:'Cairo',sans-serif; font-weight:700; font-size:0.95rem; cursor:pointer;">🖨️ طباعة أو حفظ كـ PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── قسم عن الأداة ─── -->
+    <section id="view-about" class="view-section">
+      <div class="section-title">لماذا وصيّة؟</div>
+      <p class="section-sub">لأن كل إنسان يستحق أن تُحفظ كلمته الأخيرة بشكل آمن وكريم.</p>
+
+      <div class="about-scroll">
+        <div class="feature-row">
+          <div class="feature-icon">🔐</div>
+          <div class="feature-text">
+            <h4>تشفير AES-256-GCM المعتمد عسكرياً</h4>
+            <p>كل كلمة تكتبها تُشفَّر بخوارزمية AES-GCM 256-bit مع مفاتيح PBKDF2 بـ 100,000 جولة. لا يوجد حاسوب اليوم يستطيع كسره في عمرك.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">🌐</div>
+          <div class="feature-text">
+            <h4>صفر اتصال بالإنترنت بعد تحميل الصفحة</h4>
+            <p>بمجرد فتح الصفحة، افصل الإنترنت — ستعمل الأداة بشكل كامل. لا سيرفر، لا قاعدة بيانات، لا سحابة. بياناتك لا تغادر جهازك أبداً.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">📁</div>
+          <div class="feature-text">
+            <h4>ملف واحد قابل للنقل والتخزين</h4>
+            <p>الوصية تُحفظ كملف .wasiyya يمكن وضعه على USB، البريد الإلكتروني، Google Drive، أو أي وسيلة تشاء. حجمه صغير جداً.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">👁️</div>
+          <div class="feature-text">
+            <h4>شفافية كاملة — الكود مفتوح المصدر</h4>
+            <p>الكود HTML واحد يمكنك فتحه ومراجعته بنفسك. لا مكتبات خارجية سرية. كل ما تراه هو كل ما يحدث. مناسب للنشر على GitHub Pages مباشرة.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">⚖️</div>
+          <div class="feature-text">
+            <h4>هذه الأداة ليست بديلاً عن الوصية القانونية</h4>
+            <p>ملف وصيّة يحفظ كلماتك ورسائلك، لكن للحقوق القانونية والإرث الشرعي تحتاج لتوثيق رسمي عند الجهات المختصة في بلدك.</p>
+          </div>
+        </div>
+
+        <div style="background: rgba(139,26,26,0.06); border-right: 3px solid var(--crimson); border-radius:4px; padding:1rem 1.2rem; font-size:0.85rem; color:var(--text-mid); line-height:1.8; margin-top:0.5rem;">
+          <strong style="color:var(--text-dark);">ماذا يمكن أن تكتب في وصيتك؟</strong><br>
+          رسائل عاطفية لأفراد العائلة · توزيع الممتلكات · كلمات المرور والحسابات الرقمية · توجيهات خاصة · اعترافات أو طلب سماح · تعليمات طبية · أماكن الأشياء المهمة · أي شيء تريد أن يُعرف
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <strong>وصيّة</strong> — مبنية على <strong>Web Crypto API</strong> المدمجة في متصفحك.<br>
+    لا بيانات تُرسل. لا حساب مطلوب. مجانية للأبد. 🕊️
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── NAV ──
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+  });
+});
+
+// ── TOAST ──
+function toast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── CHAR COUNT ──
+document.getElementById('will-body').addEventListener('input', function() {
+  const n = this.value.length;
+  document.getElementById('char-count').textContent = n.toLocaleString('ar-SA') + ' حرف';
+  updateSteps();
+});
+
+document.getElementById('will-author').addEventListener('input', updateSteps);
+document.getElementById('pass-enc').addEventListener('input', updateSteps);
+
+function updateSteps() {
+  const body = document.getElementById('will-body').value.trim();
+  const author = document.getElementById('will-author').value.trim();
+  const pass = document.getElementById('pass-enc').value;
+  const st = (id, on) => document.getElementById(id).classList.toggle('done', on);
+  st('st1', body.length > 10);
+  st('st2', true);
+  st('st3', pass.length >= 6);
+  st('st4', false);
+}
+
+// ── EYE TOGGLE ──
+function togglePass(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.style.color = el.type === 'text' ? 'var(--gold)' : 'var(--text-muted)';
+}
+
+// ── DATE DEFAULT ──
+(function setDefaultDate() {
+  const now = new Date();
+  const hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {day:'numeric',month:'long',year:'numeric'}).format(now);
+  document.getElementById('will-date').value = hijri;
+})();
+
+// ── RECIPIENTS ──
+function addRecipient() {
+  const list = document.getElementById('recipient-list');
+  const row = document.createElement('div');
+  row.className = 'recipient-row';
+  row.innerHTML = `<input type="text" placeholder="اسم الشخص أو صلة القرابة"><button class="del-btn" onclick="delRecipient(this)">✕</button>`;
+  list.appendChild(row);
+  row.querySelector('input').focus();
+}
+function delRecipient(btn) {
+  const list = document.getElementById('recipient-list');
+  if(list.children.length > 1) btn.closest('.recipient-row').remove();
+  else toast('يجب وجود مستلم واحد على الأقل', true);
+}
+
+// ── FILE ZONE ──
+const dropOpen = document.getElementById('drop-open');
+const fileOpenInput = document.getElementById('file-open');
+
+dropOpen.addEventListener('dragover', e => { e.preventDefault(); dropOpen.classList.add('drag'); });
+dropOpen.addEventListener('dragleave', () => dropOpen.classList.remove('drag'));
+dropOpen.addEventListener('drop', e => {
+  e.preventDefault(); dropOpen.classList.remove('drag');
+  if(e.dataTransfer.files[0]) {
+    setOpenFile(e.dataTransfer.files[0]);
+  }
+});
+fileOpenInput.addEventListener('change', () => {
+  if(fileOpenInput.files[0]) setOpenFile(fileOpenInput.files[0]);
+});
+function setOpenFile(f) {
+  const d = document.getElementById('open-details');
+  d.style.display = 'block';
+  d.textContent = '📜 ' + f.name + ' — ' + formatBytes(f.size);
+  document.getElementById('btn-open').disabled = false;
+}
+
+// ── CRYPTO ──
+const ALGO = 'AES-GCM';
+const ITER = 100000;
+
+async function deriveKey(pw, salt) {
+  const enc = new TextEncoder();
+  const km = await crypto.subtle.importKey('raw', enc.encode(pw), {name:'PBKDF2'}, false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt, iterations:ITER, hash:'SHA-256'},
+    km, {name:ALGO, length:256}, false, ['encrypt','decrypt']
+  );
+}
+
+// ── SEAL WILL ──
+async function sealWill() {
+  const author = document.getElementById('will-author').value.trim();
+  const date = document.getElementById('will-date').value.trim();
+  const city = document.getElementById('will-city').value.trim();
+  const body = document.getElementById('will-body').value.trim();
+  const pw = document.getElementById('pass-enc').value;
+  const pw2 = document.getElementById('pass-enc2').value;
+
+  if(!author) return toast('أدخل اسمك الكامل', true);
+  if(!body || body.length < 20) return toast('الرسالة قصيرة جداً — أكتب ما تودّ قوله', true);
+  if(!pw || pw.length < 6) return toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', true);
+  if(pw !== pw2) return toast('كلمتا المرور غير متطابقتين', true);
+
+  const recipients = Array.from(document.querySelectorAll('#recipient-list .recipient-row input'))
+    .map(i => i.value.trim()).filter(Boolean);
+  if(!recipients.length) return toast('أضف مستلماً واحداً على الأقل', true);
+
+  const payload = JSON.stringify({
+    version: 1,
+    author, date, city, body, recipients,
+    sealed: new Date().toISOString()
+  });
+
+  setLoading('btn-seal', 'loader-seal', true);
+
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(pw, salt);
+    const enc = new TextEncoder().encode(payload);
+    const cipher = await crypto.subtle.encrypt({name:ALGO, iv}, key, enc);
+
+    const pkg = new Uint8Array(16 + 12 + cipher.byteLength);
+    pkg.set(salt, 0); pkg.set(iv, 16); pkg.set(new Uint8Array(cipher), 28);
+
+    const blob = new Blob([pkg], {type:'application/octet-stream'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const safeName = author.replace(/\s+/g,'_').slice(0,30);
+    a.download = `وصية_${safeName}.wasiyya`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    document.getElementById('st4').classList.add('done');
+    toast('✅ تم ختم الوصية وتنزيلها بنجاح');
+
+    // Reset
+    setTimeout(() => {
+      document.getElementById('will-body').value = '';
+      document.getElementById('will-author').value = '';
+      document.getElementById('will-city').value = '';
+      document.getElementById('pass-enc').value = '';
+      document.getElementById('pass-enc2').value = '';
+      document.getElementById('char-count').textContent = '٠ حرف';
+      ['st1','st2','st3','st4'].forEach(s => document.getElementById(s).classList.remove('done'));
+      document.getElementById('st2').classList.add('done');
+    }, 2000);
+
+  } catch(e) {
+    toast('خطأ: ' + e.message, true);
+  } finally {
+    setLoading('btn-seal', 'loader-seal', false);
+  }
+}
+
+// ── OPEN WILL ──
+async function openWill() {
+  const file = fileOpenInput.files[0];
+  const pw = document.getElementById('pass-dec').value;
+  if(!file) return toast('اختر ملف الوصية أولاً', true);
+  if(!pw) return toast('ادخل كلمة المرور', true);
+
+  setLoading('btn-open', 'loader-open', true);
+  document.getElementById('will-display').style.display = 'none';
+
+  try {
+    const buf = await file.arrayBuffer();
+    if(buf.byteLength < 30) throw new Error('الملف غير صالح');
+    const b = new Uint8Array(buf);
+    const salt = b.slice(0,16), iv = b.slice(16,28), cipher = b.slice(28);
+    const key = await deriveKey(pw, salt);
+
+    let decrypted;
+    try {
+      decrypted = await crypto.subtle.decrypt({name:ALGO, iv}, key, cipher);
+    } catch {
+      throw new Error('كلمة المرور خاطئة أو الملف تالف!');
+    }
+
+    const payload = JSON.parse(new TextDecoder().decode(decrypted));
+
+    document.getElementById('disp-author').textContent = payload.author || '—';
+    document.getElementById('disp-date').textContent = [payload.date, payload.city].filter(Boolean).join(' — ') || '—';
+    document.getElementById('disp-recipients').textContent = (payload.recipients || []).join('، ') || '—';
+    document.getElementById('disp-body').textContent = payload.body || '';
+
+    document.getElementById('will-display').style.display = 'block';
+    document.getElementById('will-display').scrollIntoView({behavior:'smooth', block:'start'});
+    toast('🔓 تم فك التشفير — الوصية أمامك');
+
+  } catch(e) {
+    toast('خطأ: ' + e.message, true);
+  } finally {
+    setLoading('btn-open', 'loader-open', false);
+  }
+}
+
+// ── PRINT ──
+function printWill() {
+  window.print();
+}
+
+// ── HELPERS ──
+function setLoading(btnId, loaderId, on) {
+  const btn = document.getElementById(btnId);
+  const ldr = document.getElementById(loaderId);
+  btn.disabled = on;
+  btn.querySelector('.btn-text').style.display = on ? 'none' : 'inline';
+  ldr.style.display = on ? 'block' : 'none';
+}
+
+function formatBytes(b) {
+  if(!b) return '0';
+  const k=1024, s=['B','KB','MB'];
+  const i = Math.floor(Math.log(b)/Math.log(k));
+  return (b/Math.pow(k,i)).toFixed(1) + ' ' + s[i];
+}
+
+@media print {
+  body { background: white; }
+  .wrap > *:not(main) { display: none; }
+  #view-open { display: block !important; }
+  #btn-open, .file-zone, .field-group { display: none; }
+  #will-display { display: block !important; box-shadow: none; border: none; }
+}
+</script>
+
+<style>
+@media print {
+  body { background: white !important; padding: 0; }
+  header, nav, .main-nav, footer, .toast { display: none !important; }
+  .card { background: white !important; border: none !important; box-shadow: none !important; padding: 1rem !important; }
+  #view-open { display: block !important; }
+  .section-title, .section-sub, .file-zone, .field-group, #btn-open, .note-block { display: none !important; }
+  #will-display { display: block !important; }
+  #will-display button { display: none !important; }
+}
+</style>
+
+</body>
+</html>
